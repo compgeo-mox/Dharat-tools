@@ -1,5 +1,8 @@
 # Dharat-tools
 
+A C++17 implementation is also available. See [README_CPP.md](README_CPP.md) for
+dependencies, compilation instructions, usage, and numerical compatibility notes.
+
 The word Dharat (ਧਰਤਿ) is a Gurmukhi (Punjabi) word, which means Earth/Land. 
 
 This repository is for developing new tools to study natural hazards such as landslide and debris flow. In its current release a new method is developed to estimate the depth of the landslide slip surface and its volume estimation using Spline interpolaton method. The method can be provided with additonal 1D borehole or 3D surface data (will be updated soon in the code) to futher improve the results. In future, further improvements and new tools will be continuously added with widerange range of applicability.

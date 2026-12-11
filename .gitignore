@@ -1,0 +1,7 @@
+/build/
+/build-*/
+/input_data/
+/output_files/
+/results/
+/run.log
+__pycache__/
