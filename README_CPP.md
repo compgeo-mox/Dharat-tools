@@ -1,10 +1,15 @@
 # Dharat-tools C++
 
-`Dharat-tools.cpp` ports the landslide failure surface estimator in
-`Dharat-tools.py` to C++17. It reads a DEM and polygon shapefile, resamples and
+The C++17 library ports the landslide failure surface estimator in
+`Dharat-tools.py`; `Dharat-tools.cpp` is its command-line client. It reads a DEM and polygon shapefile, resamples and
 clips the DEM, iteratively estimates a spline surface, and exports elevation,
 thickness, volume/depth diagnostics, and Excel matrices. The Python source is
 unchanged. Python is **not required to build or run the C++ program**.
+
+For use from another program, see [README_LIBRARY.md](README_LIBRARY.md). The
+public API is in `include/dharat/dharat.hpp`, with implementation in `src/dharat.cpp`.
+CMake builds `dharat_tools` and links the CLI to it. Static/shared builds, installation,
+`find_package(DharatTools)`, and Doxygen HTML documentation are supported.
 
 ## Dependencies and compilation
 
@@ -72,7 +77,8 @@ If both libraries are installed with pkg-config metadata, a direct Linux/macOS
 build is also possible:
 
 ```bash
-c++ -O3 -std=c++17 -Wall -Wextra -Wpedantic Dharat-tools.cpp \
+c++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -I. \
+  Dharat-tools.cpp src/dharat.cpp \
   $(pkg-config --cflags --libs gdal xlsxwriter) -o Dharat-tools-cpp
 ```
 

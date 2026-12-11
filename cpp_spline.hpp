@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+/** @file cpp_spline.hpp
+ * @brief Internal cached interpolation weights for not-a-knot cubic splines.
+ */
 #pragma once
 
 #include <algorithm>
@@ -11,14 +14,26 @@
 
 namespace dharat {
 
-// Linear functional for a not-a-knot cubic spline with one sample removed.
-// Coordinates stay fixed throughout the iteration, so weights are reusable.
+/** @brief Internal linear functional for a spline with one sample removed.
+ * Coordinates stay fixed throughout the iteration, so weights are reusable.
+ */
 struct SplineWeights {
-    enum class Mode { original, missing, weighted };
-    Mode mode = Mode::original;
-    std::size_t removed = 0;
-    std::vector<double> weights;
+    /** @brief Whether evaluation falls back, fails bounds checking, or interpolates. */
+    enum class Mode {
+        original, ///< Return the original elevation when interpolation is unavailable.
+        missing, ///< Return NaN when the omitted sample would require extrapolation.
+        weighted ///< Apply cached interpolation weights.
+    };
+    Mode mode = Mode::original; ///< Evaluation strategy.
+    std::size_t removed = 0; ///< Index of the omitted sample.
+    std::vector<double> weights; ///< Coefficients in original sample order.
 
+    /** @brief Evaluate against a row or column of the evolving surface.
+     * @param values Pointer to the first sample; must cover all weighted samples.
+     * @param stride Sample spacing in doubles (one for a row, column count for a column).
+     * @param original Original DEM elevation to use in fallback mode.
+     * @return Interpolated elevation, original elevation, or NaN according to mode.
+     */
     double evaluate(const double* values, std::size_t stride, double original) const {
         if (mode == Mode::original) return original;
         if (mode == Mode::missing) return std::numeric_limits<double>::quiet_NaN();
@@ -30,6 +45,13 @@ struct SplineWeights {
     }
 };
 
+/** @brief Prepare an internal not-a-knot spline for one omitted sample.
+ * @param coordinates Fixed sample coordinates, in either ascending or descending order.
+ * @param removed Index to omit and at which to evaluate the spline.
+ * @return Cached weights, an original-value fallback for too few/duplicate samples,
+ *         or a missing-value mode for an out-of-bounds query.
+ * @throws std::out_of_range If removed is not a valid sample index.
+ */
 inline SplineWeights spline_weights(const std::vector<double>& coordinates,
                                     std::size_t removed) {
     if (removed >= coordinates.size()) throw std::out_of_range("Spline sample index");

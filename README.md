@@ -2,6 +2,8 @@
 
 A C++17 implementation is also available. See [README_CPP.md](README_CPP.md) for
 dependencies, compilation instructions, usage, and numerical compatibility notes.
+The C++ code also builds a linkable library; see [README_LIBRARY.md](README_LIBRARY.md)
+for the API, CMake integration, and Doxygen HTML documentation instructions.
 
 The word Dharat (ਧਰਤਿ) is a Gurmukhi (Punjabi) word, which means Earth/Land. 
 
